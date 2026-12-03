@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Objetos Encontrados | Achados e Perdidos</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="icon" type="image/webp" href="favicon.webp">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="topbar">
+
+            <div class="brand">
+                <div class="brand-icon">🔍</div>
+                <span>Objetos encontrados</span>
+            </div>
+
+            <button onclick="window.location.href='menu.html'">
+                Voltar
+            </button>
+
+        </div>
+
+        <section class="container-header">
+
+            <h2>Objetos encontrados</h2>
+
+            <p class="subtitle">
+                Procure abaixo pelo objeto que você perdeu.
+            </p>
+
+        </section>
+
+        <div class="search-area">
+
+            <input
+                type="search"
+                id="pesquisa"
+                placeholder="🔎 Pesquisar objeto ou local..."
+                autocomplete="off"
+            >
+
+        </div>
+
+        <p
+            id="resultadoInfo"
+            class="resultado-info"
+        ></p>
+
+        <div id="lista">
+
+            <div class="loading">
+
+                <div class="spinner"></div>
+
+                <span>
+                    Carregando objetos...
+                </span>
+
+            </div>
+
+        </div>
+
+        <footer class="footer">
+            Encontrou o que procurava? 💚
+        </footer>
+
+    </main>
+
+    <!-- MODAL DE SOLICITAÇÃO -->
+
+    <div
+        id="modalConfirmacao"
+        class="modal"
+    >
+
+        <div class="modal-content">
+
+            <h3>Encontrou seu objeto?</h3>
+
+            <p>
+                Ao confirmar, você enviará uma solicitação
+                para a coordenação analisar.
+                O objeto continuará disponível até que
+                a coordenação aprove a retirada.
+            </p>
+
+            <div class="modal-actions">
+
+                <button
+                    class="btn-secundario"
+                    onclick="fecharModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    onclick="confirmarRetirada()"
+                    id="btnConfirmar"
+                >
+                    Enviar solicitação
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div
+        id="toastContainer"
+        class="toast-container"
+    ></div>
+
+    <script type="module" src="script.js"></script>
+
+    <script type="module">
+        import {
+            createClient
+        } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+        const supabase = createClient(
+            "https://hehvfgiinpskmhivboju.supabase.co",
+            "sb_publishable_Fvrqesmaq-tUImz0J1s8bg_neJymJpH"
+        );
+
+        async function verificarAcesso() {
+
+            const {
+                data: { user },
+                error: erroUsuario
+            } = await supabase.auth.getUser();
+
+            if (erroUsuario || !user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const {
+                data: perfil,
+                error
+            } = await supabase
+                .from("perfis")
+                .select("tipo, status")
+                .eq("id", user.id)
+                .single();
+
+            if (
+                error ||
+                !perfil ||
+                perfil.tipo !== "aluno" ||
+                perfil.status !== "aprovado"
+            ) {
+                await supabase.auth.signOut();
+                window.location.replace("login.html");
+            }
+        }
+
+        verificarAcesso();
+    </script>
+
+</body>
+</html>

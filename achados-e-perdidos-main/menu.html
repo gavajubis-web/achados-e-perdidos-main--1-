@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Menu | Achados e Perdidos</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="icon" type="image/webp" href="favicon.webp">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="topbar">
+
+            <div class="brand">
+                <div class="brand-icon">🔎</div>
+                <span>Achados e Perdidos</span>
+            </div>
+
+            <button onclick="sair()">
+                Sair
+            </button>
+
+        </div>
+
+        <section class="container-header">
+
+            <h2>O que você deseja fazer?</h2>
+
+            <p class="subtitle">
+                Escolha uma opção para continuar.
+            </p>
+
+        </section>
+
+        <section class="cards">
+
+            <div class="card">
+
+                <div class="card-icon">
+                    🔍
+                </div>
+
+                <h3>Perdi algo</h3>
+
+                <p>
+                    Consulte os objetos encontrados e veja
+                    se alguém encontrou aquilo que você perdeu.
+                </p>
+
+                <button onclick="window.location.href='perdidos.html'">
+                    Procurar objeto
+                </button>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">
+                    📦
+                </div>
+
+                <h3>Encontrei algo</h3>
+
+                <p>
+                    Registre um objeto encontrado para ajudar
+                    o dono a recuperá-lo.
+                </p>
+
+                <button onclick="window.location.href='encontrados.html'">
+                    Registrar objeto
+                </button>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            Sistema de Achados e Perdidos
+        </footer>
+
+    </main>
+
+    <script type="module" src="script.js"></script>
+
+    <script type="module">
+        import {
+            createClient
+        } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+        const supabase = createClient(
+            "https://hehvfgiinpskmhivboju.supabase.co",
+            "sb_publishable_Fvrqesmaq-tUImz0J1s8bg_neJymJpH"
+        );
+
+        async function verificarAcesso() {
+
+            const {
+                data: { user },
+                error: erroUsuario
+            } = await supabase.auth.getUser();
+
+            if (erroUsuario || !user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const {
+                data: perfil,
+                error
+            } = await supabase
+                .from("perfis")
+                .select("tipo, status")
+                .eq("id", user.id)
+                .single();
+
+            if (
+                error ||
+                !perfil ||
+                perfil.status !== "aprovado" ||
+                perfil.tipo !== "aluno"
+            ) {
+                await supabase.auth.signOut();
+                window.location.replace("login.html");
+                return;
+            }
+        }
+
+        verificarAcesso();
+    </script>
+
+</body>
+</html>
